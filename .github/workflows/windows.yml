@@ -1,0 +1,57 @@
+name: Compiler YouTube Downloader Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Recuperer le programme
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dependances
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller yt-dlp
+
+      - name: Telecharger FFmpeg
+        shell: pwsh
+        run: |
+          $url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          Invoke-WebRequest $url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
+          $bin = Get-ChildItem ffmpeg -Directory -Recurse |
+            Where-Object { Test-Path (Join-Path $_.FullName "ffmpeg.exe") } |
+            Select-Object -First 1
+          Copy-Item "$($bin.FullName)\ffmpeg.exe" .
+          Copy-Item "$($bin.FullName)\ffprobe.exe" .
+
+      - name: Recuperer yt-dlp
+        shell: pwsh
+        run: |
+          $scripts = python -c "import sysconfig; print(sysconfig.get_path('scripts'))"
+          Copy-Item "$scripts\yt-dlp.exe" .
+
+      - name: Compiler le logiciel
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name YouTubeDownloader `
+            --add-binary "ffmpeg.exe;." `
+            --add-binary "ffprobe.exe;." `
+            --add-binary "yt-dlp.exe;." `
+            youtube_downloader.py
+
+      - name: Publier le fichier EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTubeDownloader-Windows
+          path: dist/YouTubeDownloader.exe
