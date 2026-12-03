@@ -8,9 +8,12 @@ import re
 import os
 import sys
 
+<<<<<<< HEAD
 if getattr(sys, "frozen", False):
     os.environ["PATH"] = sys._MEIPASS + os.pathsep + os.environ.get("PATH", "")
 
+=======
+>>>>>>> 1e25b3b31b3a05997ff3e0828e4236904f9a00d4
 
 class Downloader:
 
@@ -891,3 +894,7 @@ if __name__ == "__main__":
     app = Downloader(root)
 
     root.mainloop()
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1e25b3b31b3a05997ff3e0828e4236904f9a00d4
