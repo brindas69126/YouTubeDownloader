@@ -8,12 +8,20 @@ import re
 import os
 import sys
 
-<<<<<<< HEAD
+
+def find_tool(name):
+    if getattr(sys, "frozen", False):
+        for filename in (name + ".exe", name):
+            path = os.path.join(sys._MEIPASS, filename)
+            if os.path.isfile(path):
+                return path
+
+    return shutil.which(name) or shutil.which(name + ".exe")
+
+
 if getattr(sys, "frozen", False):
     os.environ["PATH"] = sys._MEIPASS + os.pathsep + os.environ.get("PATH", "")
 
-=======
->>>>>>> 1e25b3b31b3a05997ff3e0828e4236904f9a00d4
 
 class Downloader:
 
@@ -526,22 +534,14 @@ class Downloader:
         if self.running:
             return
 
-        if not shutil.which("yt-dlp"):
+        self.ytdlp_path = find_tool("yt-dlp")
 
-            messagebox.showerror(
-                "Erreur",
-                "yt-dlp est introuvable."
-            )
-
+        if not self.ytdlp_path:
+            messagebox.showerror("Erreur", "yt-dlp est introuvable.")
             return
 
-        if not shutil.which("ffmpeg"):
-
-            messagebox.showerror(
-                "Erreur",
-                "Installe FFmpeg avec sudo apt install ffmpeg."
-            )
-
+        if not find_tool("ffmpeg"):
+            messagebox.showerror("Erreur", "FFmpeg est introuvable.")
             return
 
         pending = [
@@ -631,7 +631,7 @@ class Downloader:
             ))
 
             cmd = [
-                "yt-dlp",
+                self.ytdlp_path,
                 "--newline",
                 "--no-playlist",
                 "--ignore-errors",
@@ -894,7 +894,4 @@ if __name__ == "__main__":
     app = Downloader(root)
 
     root.mainloop()
-<<<<<<< HEAD
-=======
 
->>>>>>> 1e25b3b31b3a05997ff3e0828e4236904f9a00d4
